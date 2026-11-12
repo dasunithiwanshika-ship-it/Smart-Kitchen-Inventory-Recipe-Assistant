@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>olla — Stack-smart kitchenware</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --page: #e9e7df;
+    --ink: #16193a;
+    --navy: #141a4a;
+    --white: #fff;
+    --card: #f7d23a;
+    --gap: 1.19vw;
+    --w: 87vw;
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    background: var(--page);
+  }
+
+  body {
+    font-family: "Jost", "Futura", "Century Gothic", Arial, sans-serif;
+    color: var(--ink);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a, button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  #nav {
+    position: fixed;
+    left: 50%;
+    margin-left: calc(var(--w) / -2);
+    top: 1.9vh;
+    width: var(--w);
+    height: 5vh;
+    min-height: 40px;
+    background: var(--white);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    padding: 0 3.9vw;
+    z-index: 50;
+  }
+
+  #nav .logo {
+    font-size: clamp(17px, 1.35vw, 24px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  #links {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-52%);
+    display: flex;
+    gap: 2.4vw;
+    font-size: clamp(12px, 0.95vw, 16px);
+    font-weight: 500;
+  }
+
+  #links a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  #links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 1.5px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .35s var(--ease);
+  }
+
+  #links a:hover::after {
+    transform: scaleX(1);
+  }
+
+  #links a.shop svg {
+    width: 9px;
+    height: 9px;
+    transition: transform .3s var(--ease);
+  }
+
+  body.menu #links a.shop {
+    opacity: .55;
+  }
+
+  body.menu #links a.shop svg {
+    transform: rotate(180deg);
+  }
+
+  #search {
+    margin-left: auto;
+    width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+  }
+
+  #search svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+
+  #drop {
+    position: fixed;
+    left: 50%;
+    margin-left: calc(var(--w) / -2);
+    width: var(--w);
+    top: calc(1.9vh + 5vh + .9vh);
+    height: 9.5vh;
+    min-height: 70px;
+    background: var(--white);
+    border-radius: 10px;
+    z-index: 49;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6.2vw;
+    clip-path: inset(0 0 100% 0 round 10px);
+    transition: clip-path .45s var(--ease);
+  }
+
+  body.menu #drop {
+    clip-path: inset(0 0 0 0 round 10px);
+  }
+
+  #drop a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(10px, 0.72vw, 13px);
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity .3s, transform .4s var(--ease);
+  }
+
+  body.menu #drop a {
+    opacity: 1;
+    transform: none;
+  }
+
+  body.menu #drop a:nth-child(1) { transition-delay: 0s; }
+  body.menu #drop a:nth-child(2) { transition-delay: .04s; }
+  body.menu #drop a:nth-child(3) { transition-delay: .08s; }
+  body.menu #drop a:nth-child(4) { transition-delay: .12s; }
+  body.menu #drop a:nth-child(5) { transition-delay: .16s; }
+
+  #drop svg {
+    width: clamp(26px, 2.1vw, 36px);
+    height: clamp(26px, 2.1vw, 36px);
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  #drop a:hover svg {
+    stroke: #3a49c9;
+  }
+
+  #hero {
+    position: relative;
+    width: var(--w);
+    margin: 0 auto;
+    padding-top: 9.3vh;
+    height: 100vh;
+    display: flex;
+    gap: var(--gap);
+  }
+
+  #sky {
+    position: relative;
+    flex: 0 0 71.1%;
+    height: 89.3vh;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0d1650 center / cover no-repeat;
+  }
+
+  #sky .tag {
+    position: absolute;
+    left: 6.45%;
+    top: 8.8%;
+    color: var(--white);
+    font-size: clamp(20px, 2.05vw, 36px);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    z-index: 3;
+  }
+
+  #sky .tag sup {
+    font-size: .42em;
+    vertical-align: top;
+    position: relative;
+    top: .2em;
+  }
+
+  #sky .word {
+    position: absolute;
+    left: 6.1%;
+    bottom: 5.4%;
+    color: var(--white);
+    font-size: 27vh;
+    font-weight: 500;
+    line-height: .74;
+    letter-spacing: -0.035em;
+    z-index: 3;
+  }
+
+  #balloons {
+    position: absolute;
+    width: 30%;
+    aspect-ratio: 1360 / 2048;
+    background: center / contain no-repeat;
+    transform-origin: 49.4% 94.6%;
+    z-index: 2;
+    will-change: transform;
+  }
+
+  .grill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  #card {
+    position: relative;
+    flex: 1;
+    height: 89.3vh;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--card);
+    color: var(--navy);
+    padding: 2.2vh 1.4vw;
+  }
+
+  #card span.new {
+    display: inline-grid;
+    place-items: center;
+    height: 3vh;
+    min-height: 22px;
+    padding: 0 1.25vw;
+    border-radius: 30px;
+    background: var(--white);
+    font-size: clamp(9px, 0.66vw, 12px);
+    font-weight: 600;
+    letter-spacing: .02em;
+  }
+
+  #card p {
+    margin-top: 2.1vh;
+    font-size: clamp(12px, 0.92vw, 16px);
+    line-height: 1.55;
+    font-weight: 500;
+  }
+
+  #card p sup {
+    font-size: .6em;
+    vertical-align: top;
+  }
+
+  #pots {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 118%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-mask: radial-gradient(closest-side, #000 72%, transparent 99%);
+    mask: radial-gradient(closest-side, #000 72%, transparent 99%);
+  }
+
+  #card a.shop {
+    position: absolute;
+    left: 1.4vw;
+    right: 1.4vw;
+    bottom: 2.4vh;
+    height: 4.3vh;
+    min-height: 32px;
+    border-radius: 40px;
+    background: var(--white);
+    display: grid;
+    place-items: center;
+    font-size: clamp(11px, 0.84vw, 15px);
+    font-weight: 600;
+    transition: background .3s, color .3s;
+  }
+
+  #card a.shop:hover {
+    background: var(--navy);
+    color: var(--white);
+  }
+
+  #kitchen {
+    position: relative;
+    width: var(--w);
+    height: 89.3vh;
+    margin: var(--gap) auto 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #efe9de center / cover no-repeat;
+  }
+
+  #ktext {
+    position: absolute;
+    left: 50%;
+    top: 13%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #1b1b1b;
+    z-index: 4;
+    white-space: nowrap;
+  }
+
+  #ktext h2 {
+    font-size: var(--kh, 22px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .7s var(--ease), transform .7s var(--ease);
+  }
+
+  #ktext p {
+    margin-top: .45em;
+    font-size: var(--kp, 15px);
+    line-height: 1.38;
+    font-weight: 450;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .7s var(--ease) .12s, transform .7s var(--ease) .12s;
+  }
+
+  body.landed #ktext h2,
+  body.landed #ktext p {
+    opacity: 1;
+    transform: none;
+  }
+
+  #foot {
+    height: 9.3vh;
+  }
+
+  @media (max-width: 760px) {
+    :root {
+      --w: calc(100vw - 32px);
+      --gap: 12px;
+    }
+
+    #links, #drop {
+      display: none;
+    }
+
+    #nav {
+      padding: 0 18px;
+    }
+
+    #hero {
+      flex-direction: column;
+      height: auto;
+      padding-top: 76px;
+    }
+
+    #sky {
+      flex: none;
+      height: 72vh;
+    }
+
+    #sky .word {
+      font-size: 34vw;
+    }
+
+    #card {
+      flex: none;
+      height: 78vh;
+      padding: 18px;
+    }
+
+    #card a.shop {
+      left: 18px;
+      right: 18px;
+    }
+
+    #kitchen {
+      height: 70vh;
+    }
+
+    #ktext {
+      white-space: normal;
+      width: 86%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="logo">olla</a>
+  <div id="links">
+    <a href="#" class="shop">Shop<svg viewBox="0 0 10 10"><polyline points="1.5 3.5 5 7 8.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    <a href="#">olla</a>
+    <a href="#">olla PRO</a>
+    <a href="#">Simply Good</a>
+    <a href="#">Recipes</a>
+    <a href="#">Journal</a>
+  </div>
+  <button id="search" type="button" aria-label="Search">
+    <svg viewBox="0 0 20 20">
+      <circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <line x1="13" y1="13" x2="18" y2="18" stroke="currentColor" stroke-width="1.7"/>
+    </svg>
+  </button>
+</nav>
+
+<div id="drop">
+  <a href="#">
+    <svg viewBox="0 0 36 36">
+      <rect x="5" y="14" width="26" height="17"/>
+      <polyline points="3 14 6 6 30 6 33 14"/>
+      <polyline points="14 31 14 22 22 22 22 31"/>
+      <rect x="9" y="18" width="4" height="3"/>
+    </svg>
+    <span>Shop All</span>
+  </a>
+  <a href="#">
+    <svg viewBox="0 0 36 36">
+      <polygon points="18 4 25 8 25 16 18 20 11 16 11 8"/>
+      <polyline points="11 8 18 12 25 8"/>
+      <line x1="18" y1="12" x2="18" y2="20"/>
+      <polygon points="11 20 18 24 18 32 11 28"/>
+      <polygon points="25 20 18 24 18 32 25 28"/>
+    </svg>
+    <span>Stack-smart™</span>
+  </a>
+  <a href="#">
+    <svg viewBox="0 0 36 36">
+      <path d="M8 28 Q8 12 30 7 Q25 28 8 28 Z"/>
+      <path d="M8 28 Q15 21 24 14"/>
+    </svg>
+    <span>EverCoat™</span>
+  </a>
+  <a href="#">
+    <svg viewBox="0 0 36 36">
+      <circle cx="11" cy="11" r="3.5"/>
+      <circle cx="25" cy="11" r="3.5"/>
+      <circle cx="18" cy="15" r="3"/>
+      <path d="M5 28 C5 20 17 20 17 28"/>
+      <path d="M19 28 C19 20 31 20 31 28"/>
+      <path d="M13 31 C13 24 23 24 23 31"/>
+    </svg>
+    <span>Family Sized</span>
+  </a>
+  <a href="#">
+    <svg viewBox="0 0 36 36">
+      <circle cx="18" cy="18" r="14"/>
+      <polygon points="20 7 13 19 19 19 16 29 24 16 18 16"/>
+    </svg>
+    <span>Pro Performance</span>
+  </a>
+</div>
+
+<section id="hero">
+  <div id="sky">
+    <div class="tag">Stack-smart<sup>™</sup><br>kitchenware</div>
+    <div id="balloons"></div>
+    <canvas class="grill" id="gS"></canvas>
+    <div class="word">olla</div>
+  </div>
+  <aside id="card">
+    <span class="new">NEW</span>
+    <p>Say hello to simplicity.<br>Introducing Stack-smart<sup>™</sup><br>kitchenware.</p>
+    <video id="pots" muted loop playsinline autoplay crossorigin="anonymous"></video>
+    <a href="#" class="shop">Shop Stack-smart™</a>
+  </aside>
+</section>
+
+<section id="kitchen">
+  <canvas class="grill" id="gK"></canvas>
+  <div id="ktext">
+    <h2>Cooks for your family. Fits your space.</h2>
+    <p>A stack-smart kitchenware system designed<br>to save up to 50% more cupboard space.</p>
+  </div>
+</section>
+
+<div id="foot"></div>
+
+<script>
+(() => {
+  const SKY = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261109_013341_08629ffd-6ab5-44a8-bec8-f1939ab3a6cd.png&w=2048&q=88";
+  const BALLOONS = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261109_013346_9a3e7023-d72b-4572-a9b2-cc7a8f57a248.png&w=1024&q=90";
+  const KITCHEN = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261109_015339_b6f97f82-8012-44de-a22b-fe02bd458b20.png&w=2688&q=88";
+  const GRILL_CLIP = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261109_014328_9a7b4687-246e-497b-9bb9-42c285db3f47.mp4";
+  const POTS_CLIP = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261109_014333_8f8987d1-2b8c-4309-a5ac-8bbe9b8835d6.mp4";
+
+  const sky = document.getElementById("sky");
+  const balloons = document.getElementById("balloons");
+  const card = document.getElementById("card");
+  const pots = document.getElementById("pots");
+  const kitchen = document.getElementById("kitchen");
+  const ktext = document.getElementById("ktext");
+  const gS = document.getElementById("gS");
+  const gK = document.getElementById("gK");
+  const shopLink = document.querySelector("#links a.shop");
+  const drop = document.getElementById("drop");
+
+  sky.style.backgroundImage = `url("${SKY}")`;
+  balloons.style.backgroundImage = `url("${BALLOONS}")`;
+  kitchen.style.backgroundImage = `url("${KITCHEN}")`;
+
+  // Shop menu interactions
+  let closeTimer = null;
+  function openMenu() {
+    clearTimeout(closeTimer);
+    document.body.classList.add("menu");
+  }
+  function scheduleClose() {
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => document.body.classList.remove("menu"), 160);
+  }
+  shopLink.addEventListener("mouseenter", openMenu);
+  shopLink.addEventListener("mouseleave", scheduleClose);
+  drop.addEventListener("mouseenter", openMenu);
+  drop.addEventListener("mouseleave", scheduleClose);
+  shopLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    clearTimeout(closeTimer);
+    document.body.classList.toggle("menu");
+  });
+
+  // Pots video + colour sampling
+  pots.addEventListener("loadeddata", () => {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 8;
+      c.height = 8;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(pots, 0, 0, pots.videoWidth * 0.12, pots.videoHeight * 0.12, 0, 0, 8, 8);
+      const data = ctx.getImageData(0, 0, 8, 8).data;
+      let r = 0, g = 0, b = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        r += data[i];
+        g += data[i + 1];
+        b += data[i + 2];
+      }
+      r = (r / 64) | 0;
+      g = (g / 64) | 0;
+      b = (b / 64) | 0;
+      card.style.background = `rgb(${r}, ${g}, ${b})`;
+    } catch (_) {}
+  }, { once: true });
+  pots.src = POTS_CLIP;
+  pots.play().catch(() => {});
+
+  // Grill frame caching + chroma key
+  const NF = 48;
+  const FS = 560;
+  const frames = [];
+  let ready = false;
+  let lastFrame = -1;
+
+  (async () => {
+    try {
+      const v = document.createElement("video");
+      v.crossOrigin = "anonymous";
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = "auto";
+      v.src = GRILL_CLIP;
+
+      await new Promise((res, rej) => {
+        v.addEventListener("loadeddata", res, { once: true });
+        v.addEventListener("error", rej, { once: true });
+      });
+
+      const dur = v.duration - 0.05;
+      for (let i = 0; i < NF; i++) {
+        v.currentTime = dur * i / (NF - 1);
+        await new Promise((res, rej) => {
+          v.addEventListener("seeked", res, { once: true });
+          v.addEventListener("error", rej, { once: true });
+        });
+
+        const fc = document.createElement("canvas");
+        fc.width = FS;
+        fc.height = FS;
+        const fctx = fc.getContext("2d", { willReadFrequently: true });
+        fctx.drawImage(v, 0, 0, FS, FS);
+
+        const img = fctx.getImageData(0, 0, FS, FS);
+        const d = img.data;
+        for (let p = 0; p < d.length; p += 4) {
+          const r = d[p];
+          const g = d[p + 1];
+          const b = d[p + 2];
+          const mx = r > b ? r : b;
+          const k = g - mx;
+          if (k > 18) {
+            d[p + 3] = (Math.max(0, 1 - (k - 18) / 52) * 255) | 0;
+            if (g > mx + 6) d[p + 1] = mx + 6;
+          }
+        }
+        fctx.putImageData(img, 0, 0);
+        frames.push(fc);
+
+        if (i === 0) {
+          ready = true;
+          lastFrame = -1;
+        }
+      }
+    } catch (_) {}
+  })();
+
+  // Geometry & layout measurement
+  let S = { x: 0, y: 0, w: 0, h: 0 };
+  let K = { x: 0, y: 0, w: 0, h: 0 };
+  let x0 = 0, y0 = 0, c0 = 0;
+  let x1 = 0, y1 = 0, c1 = 0;
+  let m = 1, end = 200;
+
+  function measure() {
+    const sy = window.scrollY;
+    const sr = sky.getBoundingClientRect();
+    S = { x: sr.left, y: sr.top + sy, w: sr.width, h: sr.height };
+    const kr = kitchen.getBoundingClientRect();
+    K = { x: kr.left, y: kr.top + sy, w: kr.width, h: kr.height };
+
+    x0 = S.x + 0.81 * S.w;
+    y0 = S.y + 0.525 * S.h;
+    c0 = 0.425 * S.h;
+
+    const bw = 0.30 * S.w;
+    const bh = bw * 2048 / 1360;
+    const hx = 0.81 * S.w;
+    const hy = 0.525 * S.h - c0 / 2 + 0.075 * c0;
+    balloons.style.left = (hx - bw * 0.494) + "px";
+    balloons.style.top = (hy - bh * 0.946) + "px";
+
+    const sc = Math.max(K.w / 2688, K.h / 1520);
+    const ox = (K.w - 2688 * sc) / 2;
+    const oy = (K.h - 1520 * sc) / 2;
+    const H = 1520 * sc;
+
+    const gx = K.x + ox + 0.489 * 2688 * sc;
+    const gy = K.y + oy + 0.641 * 1520 * sc;
+    c1 = H * 0.2 / 0.83;
+    x1 = gx;
+    y1 = gy - c1 * 0.91 + c1 / 2;
+
+    const tx = ox + 0.496 * 2688 * sc;
+    const ty = oy + 0.125 * 1520 * sc;
+    ktext.style.left = tx + "px";
+    ktext.style.top = ty + "px";
+    kitchen.style.setProperty("--kh", (H * 0.0285).toFixed(1) + "px");
+    kitchen.style.setProperty("--kp", (H * 0.0205).toFixed(1) + "px");
+
+    end = Math.max(200, K.y - 0.093 * window.innerHeight);
+
+    m = Math.ceil(Math.max(c0, c1) * 1.05);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (const cv of [gS, gK]) {
+      cv.style.width = m + "px";
+      cv.style.height = m + "px";
+      cv.width = m * dpr;
+      cv.height = m * dpr;
+    }
+    lastFrame = -1;
+  }
+
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  let sp = 0;
+
+  function tick(now) {
+    const target = window.scrollY / end;
+    sp += (target - sp) * 0.18;
+    if (Math.abs(target - sp) < 0.0005) sp = target;
+
+    const p = clamp(sp);
+    const q = clamp((p - 0.02) / 0.9);
+    const s = q * q * (3 - 2 * q);
+
+    const t = now / 1000;
+    const idle = 1 - clamp(p * 12);
+    const bob = idle * Math.sin(1.9 * t) * 6;
+    const sway = idle * Math.sin(1.3 * t) * 1.4;
+
+    const x = x0 + (x1 - x0) * s;
+    const y = y0 + (y1 - y0) * Math.pow(q, 1.75) + bob;
+    const size = c0 + (c1 - c0) * s;
+    const tilt = Math.sin(q * Math.PI) * -9 + sway;
+
+    const f = ready ? clamp(Math.round(clamp((q - 0.12) / 0.72) * 47), 0, frames.length - 1) : 0;
+    if (ready && f !== lastFrame) {
+      lastFrame = f;
+      for (const cv of [gS, gK]) {
+        const ctx = cv.getContext("2d");
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(frames[f], 0, 0, cv.width, cv.height);
+      }
+    }
+
+    const scl = size / m;
+    gS.style.transform = `translate(${x - S.x - m / 2}px, ${y - S.y - m / 2}px) rotate(${tilt}deg) scale(${scl})`;
+    gK.style.transform = `translate(${x - K.x - m / 2}px, ${y - K.y - m / 2}px) rotate(${tilt}deg) scale(${scl})`;
+
+    const r = clamp(p * 1.25);
+    balloons.style.transform = `translate(${r * -0.06 * S.w}px, ${bob - r * 1.25 * S.h}px) rotate(${sway * 1.6 - r * 6}deg)`;
+
+    document.body.classList.toggle("landed", p > 0.9);
+    requestAnimationFrame(tick);
+  }
+
+  window.__olla = {
+    get p() { return sp; },
+    get ready() { return frames.length; },
+    measure
+  };
+
+  window.addEventListener("resize", measure);
+  document.fonts.ready.then(() => {
+    measure();
+    requestAnimationFrame(tick);
+  });
+  measure();
+})();
+</script>
+</body>
+</html>

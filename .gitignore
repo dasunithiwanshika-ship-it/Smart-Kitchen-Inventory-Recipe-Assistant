@@ -7,6 +7,7 @@ venv/
 .pytest_cache/
 *.sqlite
 *.db
+database_backups/
 
 # Node
 node_modules/
@@ -18,6 +19,8 @@ dist-ssr/
 .env
 .env.development
 .env.production
+.env.migration
+.env.*.local
 
 # IDE / System
 .vscode/
