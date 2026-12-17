@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "smart-kitchen-inventory-recipe-assistant",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    // Serve the Vite production build, not the source folder
+    "directory": "./dist",
+    // Serve index.html for client-side routes
+    "not_found_handling": "single-page-application"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
