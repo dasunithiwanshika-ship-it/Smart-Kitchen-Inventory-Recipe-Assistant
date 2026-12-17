@@ -1,14 +1,36 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "smart-kitchen-inventory-recipe-assistant",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     // Serve the Vite production build, not the source folder
     "directory": "./dist",
+    "binding": "ASSETS",
     // Serve index.html for client-side routes
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Always route /api/* to the Worker API first
+    "run_worker_first": ["/api/*"]
+  },
+  "placement": {
+    "mode": "smart"
+  },
+  "vars": {
+    "EXPIRY_CRITICAL_DAYS": "1",
+    "EXPIRY_WARNING_DAYS": "3",
+    "JWT_EXPIRE_MINUTES": "1440",
+    "AI_PROVIDER": "local"
   },
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
   }
 }
