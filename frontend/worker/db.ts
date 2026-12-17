@@ -31,11 +31,16 @@ export async function withDb<T>(
   env: WorkerEnv,
   fn: (client: Client) => Promise<T>
 ): Promise<T> {
-  if (!env.DATABASE_URL) {
-    throw new Error('DATABASE_URL secret is not configured on this Worker.');
+  let client: Client;
+  if (env.HYPERDRIVE?.connectionString) {
+    // Cloudflare Hyperdrive handles TLS and connection pooling to Supabase
+    client = new Client({ connectionString: env.HYPERDRIVE.connectionString });
+  } else if (env.DATABASE_URL) {
+    client = new Client(buildConnectionConfig(env.DATABASE_URL));
+  } else {
+    throw new Error('Neither HYPERDRIVE binding nor DATABASE_URL secret is configured on this Worker.');
   }
 
-  const client = new Client(buildConnectionConfig(env.DATABASE_URL));
   await client.connect();
   try {
     return await fn(client);

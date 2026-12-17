@@ -1,5 +1,6 @@
 export interface WorkerEnv extends Env {
-  DATABASE_URL: string;
+  HYPERDRIVE?: Hyperdrive;
+  DATABASE_URL?: string;
   JWT_SECRET: string;
   OPENAI_API_KEY?: string;
   GEMINI_API_KEY?: string;
